@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Web 2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f4f6;color:#111827}
+.wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.card{width:100%;max-width:520px;background:#fff;border-radius:22px;padding:24px;box-shadow:0 15px 45px rgba(0,0,0,.08)}
+input,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #d1d5db;border-radius:11px;font:inherit}button{width:100%;padding:13px;border:0;border-radius:11px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer}.save{background:#16a34a}.hidden{display:none}.msg{margin-top:10px;font-size:13px}
+label{font-size:13px;font-weight:800}h2{margin-top:0}
+</style>
+</head>
+<body><div class="wrap"><div class="card">
+<div id="login">
+<h2>🔐 Quản trị Web 2</h2>
+<input id="password" type="password" placeholder="Mật khẩu admin">
+<button onclick="login()">Đăng nhập</button><div id="loginMsg" class="msg"></div>
+</div>
+<div id="panel" class="hidden">
+<h2>⚙️ Cấu hình</h2>
+<label>Link Truy cập</label><input id="mainLink" type="url">
+<label>Link Minh chứng</label><input id="proofLink" type="url">
+<label>Ghi chú nhiệm vụ</label><textarea id="taskNote" rows="6"></textarea>
+<button class="save" onclick="save()">Lưu & cập nhật cho tất cả</button>
+<div id="msg" class="msg"></div>
+</div>
+</div></div>
+<script>
+let token="";
+async function login(){
+ const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});
+ const d=await r.json(); if(!r.ok){loginMsg.textContent=d.error||"Đăng nhập thất bại";return}
+ token=d.token; document.getElementById("login").classList.add("hidden");document.getElementById("panel").classList.remove("hidden");load();
+}
+async function load(){
+ const d=await fetch("/api/config").then(r=>r.json());
+ mainLink.value=d.mainLink||"";proofLink.value=d.proofLink||"";taskNote.value=d.taskNote||"";
+}
+async function save(){
+ const r=await fetch("/api/config",{method:"PUT",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+ body:JSON.stringify({mainLink:mainLink.value,proofLink:proofLink.value,taskNote:taskNote.value})});
+ const d=await r.json(); msg.textContent=r.ok?"Đã cập nhật. Tất cả người đang mở web sẽ nhận thay đổi.":(d.error||"Lỗi");
+}
+</script>
+</body></html>

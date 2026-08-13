@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hệ thống nhiệm vụ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#0f172a}
+body{background:linear-gradient(145deg,#eef4ff,#f8fafc 55%,#ecfdf5);min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:24px 16px}.brand{display:flex;gap:12px;align-items:center;margin:10px 4px 18px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:grid;place-items:center;color:#fff;font-size:22px}
+.title{font-weight:900}.sub{font-size:12px;color:#64748b;margin-top:3px}
+.card{background:#fff;border-radius:22px;padding:22px;margin-bottom:14px;box-shadow:0 14px 40px rgba(15,23,42,.08);border:1px solid #e5e7eb}
+.badge{display:inline-block;background:#ecfdf5;color:#15803d;padding:7px 10px;border-radius:999px;font-size:11px;font-weight:800}
+h1{font-size:25px;margin:15px 0 7px}.desc{color:#64748b;font-size:14px}
+.btn{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:14px;border-radius:15px;margin-top:12px}
+.btn span:nth-child(2){flex:1}.btn b{display:block}.btn small{display:block;opacity:.8;margin-top:3px}
+.blue{background:linear-gradient(135deg,#2563eb,#4f46e5)}.green{background:linear-gradient(135deg,#059669,#16a34a)}
+.note-title{font-weight:800;margin-bottom:10px}.note{background:#f8fafc;border-radius:14px;padding:14px;white-space:pre-wrap;line-height:1.6;font-size:13px;color:#475569}
+.footer{text-align:center;color:#94a3b8;font-size:11px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo">⚡</div><div><div class="title">HỆ THỐNG NHIỆM VỤ</div><div class="sub">Cập nhật realtime</div></div></div>
+  <div class="card">
+    <span class="badge">● ĐANG HOẠT ĐỘNG</span>
+    <h1>Kiếm tiền từ nhiệm vụ</h1>
+    <div class="desc">Chọn chức năng bên dưới để bắt đầu.</div>
+    <a id="mainLink" class="btn blue" href="#" target="_blank" rel="noopener"><span>🚀</span><span><b>Truy cập hệ thống</b><small>Thực hiện nhiệm vụ</small></span><span>›</span></a>
+    <a id="proofLink" class="btn green" href="#" target="_blank" rel="noopener"><span>📋</span><span><b>Minh chứng</b><small>Gửi minh chứng nhiệm vụ</small></span><span>›</span></a>
+  </div>
+  <div class="card">
+    <div class="note-title">📝 Ghi chú nhiệm vụ</div>
+    <div id="taskNote" class="note">Đang tải...</div>
+  </div>
+  <div class="footer">© Hệ thống nhiệm vụ</div>
+</div>
+<script>
+function render(c){
+  document.getElementById("mainLink").href=c.mainLink;
+  document.getElementById("proofLink").href=c.proofLink;
+  document.getElementById("taskNote").textContent=c.taskNote||"Không có ghi chú.";
+}
+fetch("/api/config").then(r=>r.json()).then(render).catch(()=>{});
+const events=new EventSource("/api/events");
+events.onmessage=e=>{try{render(JSON.parse(e.data))}catch(_){}};
+</script>
+</body>
+</html>
